@@ -69,6 +69,13 @@ header{margin-bottom:16px;flex-wrap:nowrap!important}header img{flex:none}header
 #dkr{display:block;margin:12px auto 8px;border-radius:30px;padding:10px 28px;border:0;background:linear-gradient(135deg,#F3D57A,#A8801F);color:#14100A;font:bold 17px 'Amiri',serif;box-shadow:0 4px 16px #E3BD5750}
 #sf input{flex:1;min-width:0}#sf[hidden]{display:none}
 @media(max-width:600px){header{flex-wrap:wrap!important}header h1{font-size:1.35rem}#sig{width:90px}}
+#rem{position:fixed;left:16px;right:16px;bottom:16px;z-index:30;max-width:420px;margin:auto;padding:16px;text-align:center;background:var(--card);border:2px solid var(--gold);border-radius:14px;box-shadow:0 8px 30px #0006}#rem[hidden]{display:none}#cf #ct,#gf #gn{flex-basis:100%!important}
+main{margin:0 auto;align-self:start}
+#theme{position:relative;width:80px;height:38px;border-radius:30px;font-size:0}
+#theme::before{content:"☀\FE0E";position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:21px;line-height:1;color:var(--gold)}
+#theme::after{content:"";position:absolute;top:4px;right:4px;width:42px;height:28px;border-radius:20px;background:radial-gradient(circle 12px at calc(100% - 14px) 50%,#fff 98%,transparent) var(--gold)}
+#theme[aria-checked=true]::before{content:"☾\FE0E";left:auto;right:12px}
+#theme[aria-checked=true]::after{right:auto;left:4px;background:radial-gradient(circle 12px at 14px 50%,#fff 98%,transparent) var(--gold)}
 </style>
 <script>try{const t=localStorage.getItem('theme_v1');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
@@ -121,7 +128,7 @@ header{margin-bottom:16px;flex-wrap:nowrap!important}header img{flex:none}header
 <aside id="cal" aria-label="Calendar">
 <div class="row" style="justify-content:space-between"><button type="button" id="prev" aria-label="Previous month">‹</button><h2 id="mon" style="margin:0"></h2><button type="button" id="next" aria-label="Next month">›</button></div>
 <div id="days"></div><h2 id="dh"></h2><ul id="dl"></ul>
-<form id="cf" class="row"><input id="ct" placeholder="Task for this day" aria-label="Task for this day" required style="flex:1;min-width:0"><button>Add</button></form>
+<form id="cf" class="row"><input id="ct" placeholder="Task for this day" aria-label="Task for this day" required style="flex:1;min-width:0"><input id="ctm" type="time" aria-label="Reminder time (optional)"><button>Add</button></form><small>Add a time to get a reminder.</small>
 </aside>
 <script>
 const $=s=>document.querySelector(s),KEY='buckets_v1';
@@ -249,8 +256,9 @@ function cal(){const y=shown.getFullYear(),m=shown.getMonth(),open=S.filter(x=>!
  for(let n=1;n<=new Date(y,m+1,0).getDate();n++){const k=key(new Date(y,m,n)),b=btn(n,()=>{sel=k;cal()});
   b.className=(k==iso(0)?'now ':'')+(open.some(x=>x.date==k)?'has':'');b.setAttribute('aria-pressed',k==sel);cells.push(b)}
  $('#days').replaceChildren(...cells);$('#dh').textContent=sel;
- const list=open.filter(x=>x.date==sel);
- $('#dl').replaceChildren(...list.map(x=>{const li=el('li');li.className='row';li.append(btn('Done',()=>move(x,'done')),el('span',x.title));return li}));
+ const list=open.filter(x=>x.date==sel).sort((a,b)=>(a.time||'99').localeCompare(b.time||'99'));
+ $('#dl').replaceChildren(...list.map(x=>{const li=el('li');li.className='row';li.append(btn('Done',()=>move(x,'done')),el('span',(x.time?x.time+' · ':'')+x.title));
+  if(x.time){const g=btn('📅',()=>{const d=x.date.replace(/-/g,'')+'T'+x.time.replace(':','')+'00';open('https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(x.title)+'&dates='+d+'/'+d,'_blank','noopener')});g.title='Add to Google Calendar';g.setAttribute('aria-label',g.title);li.append(g)}return li}));
  if(!list.length)$('#dl').append(el('li','No tasks on this day.'))}
 const turn=n=>{shown=new Date(shown.getFullYear(),shown.getMonth()+n,1);cal()};
 $('#prev').onclick=()=>turn(-1);$('#next').onclick=()=>turn(1);
@@ -283,7 +291,7 @@ $('#qa').value=Q.join('\n');
 $('#qs').onclick=()=>{const v=$('#qa').value.split('\n').map(x=>x.trim()).filter(Boolean);if(!v.length)return;Q=v;qi=0;try{localStorage.setItem('quotes_v1',JSON.stringify(Q))}catch(e){$('#msg').textContent='This browser could not save.'}quote()};
 setInterval(()=>{qi++;quote()},30000);quote();
 const root=document.documentElement,isDark=()=>root.dataset.theme?root.dataset.theme=='dark':!matchMedia('(prefers-color-scheme: light)').matches;
-function themeBtn(){const d=isDark(),b=$('#theme');b.textContent=d?'☀':'☾';b.setAttribute('aria-label',d?'Switch to light mode':'Switch to dark mode');b.title=b.getAttribute('aria-label')}
+function themeBtn(){const d=isDark(),b=$('#theme');b.setAttribute('role','switch');b.setAttribute('aria-checked',String(d));b.setAttribute('aria-label','Dark mode');b.title=d?'Switch to light mode':'Switch to dark mode'}
 $('#theme').onclick=()=>{root.dataset.theme=isDark()?'light':'dark';try{localStorage.setItem('theme_v1',root.dataset.theme)}catch(e){}themeBtn()};themeBtn();
 let db,open_id;
 const store=mode=>db.transaction('pics',mode).objectStore('pics');
@@ -352,6 +360,18 @@ $('#sn').onclick=()=>sync(true);
 let soon;const later=()=>{clearTimeout(soon);soon=setTimeout(sync,1200)};
 ['click','change','submit'].forEach(t=>document.addEventListener(t,e=>{if(!e.target.closest||!e.target.closest('#sn,#so,#sf'))later()}));
 addEventListener('online',sync);ui();sync();setInterval(sync,15000);document.addEventListener('visibilitychange',sync);
+// reminders for timed tasks
+document.body.append((()=>{const d=el('div');d.id='rem';d.hidden=true;d.setAttribute('role','alertdialog');d.append(el('b','Reminder'),el('p'),btn('Stop alarm',()=>{disarm('task');d.hidden=true;draw()}));return d})());
+$('#cf').onsubmit=e=>{e.preventDefault();const v=$('#ct').value.trim(),time=$('#ctm').value;if(!v)return;S.push({id:Date.now(),title:v,date:sel,time});$('#ct').value=$('#ctm').value='';unlock();
+ if(time&&window.Notification&&Notification.permission=='default')Notification.requestPermission();save()};
+let rang=load('rang_v1',[]);
+function remind(){const now=new Date(),mins=now.getHours()*60+now.getMinutes();
+ S.forEach(x=>{if(x.done||!x.time||x.date!=iso(0))return;const late=mins-(+x.time.slice(0,2)*60+ +x.time.slice(3)),k=x.id+'|'+x.date+'|'+x.time;
+  if(late<0||late>60||rang.includes(k))return;rang=[...rang.slice(-50),k];store2('rang_v1',rang);
+  $('#rem p').textContent=x.time+' · '+x.title;$('#rem').hidden=false;ring('task');
+  if(window.Notification&&Notification.permission=='granted'&&navigator.serviceWorker)navigator.serviceWorker.ready.then(r=>r.showNotification(x.title,{body:'Reminder for '+x.time,icon:'icon-192.png',requireInteraction:true})).catch(()=>{})});
+ if(!ringing.has('task'))$('#rem').hidden=true}
+setInterval(remind,1000);render();
 setInterval(draw,200);draw();
 </script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
