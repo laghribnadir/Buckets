@@ -69,6 +69,25 @@ header{margin-bottom:16px;flex-wrap:nowrap!important}header img{flex:none}header
 #dkr{display:block;margin:12px auto 8px;border-radius:30px;padding:10px 28px;border:0;background:linear-gradient(135deg,#F3D57A,#A8801F);color:#14100A;font:bold 17px 'Amiri',serif;box-shadow:0 4px 16px #E3BD5750}
 #sf input{flex:1;min-width:0}#sf[hidden]{display:none}
 @media(max-width:600px){header{flex-wrap:wrap!important}header h1{font-size:1.35rem}#sig{width:90px}}
+:root:not([data-theme=dark]) #quote,#quote{background:var(--card) url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20600%20120%27%20fill%3D%27%23b8902f%27%3E%3Ccircle%20cx%3D%27470%27%20cy%3D%2792%27%20r%3D%2730%27%20opacity%3D%27.35%27/%3E%3Cg%20stroke%3D%27%23b8902f%27%20stroke-width%3D%272%27%20opacity%3D%27.35%27%3E%3Cpath%20d%3D%27M470%2050V36M434%2062l-10-11M506%2062l10-11M420%2090h-16M520%2090h16%27/%3E%3C/g%3E%3Cpath%20opacity%3D%27.18%27%20d%3D%27M0%20120V98l80-30%2070%2024%2090-40%2090%2048%2090-22%2090%2026%2090-36v52z%27/%3E%3Cpath%20opacity%3D%27.32%27%20d%3D%27M0%20120v-8l110-26%2070%2020%20100-68%20100%2070%2080-14%20140%2026z%27/%3E%3Cpath%20opacity%3D%27.8%27%20d%3D%27M279%2038V14l22%207-20%207v10z%27/%3E%3C/svg%3E") bottom/100% auto no-repeat;min-height:150px}
+:root[data-theme=light]{--bg:#FBF5EA;--card:#FFFBF3;--gold:#8A661A;--bd:#B9933F38}
+@media(prefers-color-scheme:light){:root:not([data-theme=dark]){--bg:#FBF5EA;--card:#FFFBF3;--gold:#8A661A;--bd:#B9933F38}}
+.card,#pomo,#cal{box-shadow:0 2px 12px #8a661a12}
+header{border-bottom:1px solid var(--bd);padding-bottom:12px}
+#menu{display:flex;gap:6px;overflow-x:auto;justify-content:center;padding:10px 0}#menu button{border-radius:30px;white-space:nowrap}#menu button:active{background:var(--gold);color:var(--bg)}
+#top{grid-area:head;padding:12px 16px 0;width:100%}
+#next{display:flex;gap:10px;align-items:center}#next span{flex:1;min-width:0}
+#glance{display:grid;grid-template-columns:repeat(3,1fr);text-align:center}#glance b{display:block;font:600 26px 'Cormorant Garamond',serif;color:var(--gold)}
+#wk{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}#wk i{display:grid;place-content:center;width:28px;height:28px;margin:4px auto;border-radius:50%;border:1px solid var(--bd);font-style:normal}#wk i.on{background:var(--gold);color:var(--bg)}
+html{scroll-behavior:smooth}
+@media(min-width:1000px){body{grid-template-areas:"head head" "main cal" "side cal"}}
+@media(min-width:1220px){body{grid-template-areas:"head head head" "side main cal"}}
+.off{display:none!important}body.single{display:block!important}body.single main,body.single #side,body.single #cal{max-width:640px;margin:16px auto;position:static}
+#menu button[aria-pressed=true]{background:var(--gold);color:var(--bg)}
+#next{flex-wrap:wrap}#nf{flex:1;display:flex;gap:8px;min-width:200px}#nf input{flex:1;min-width:0}#nf[hidden]{display:none}
+.blk{display:grid;grid-template-columns:46px 1fr 1fr;gap:6px;margin-bottom:6px;align-items:center}.blk input{min-width:0;width:100%}.blk input.hit{border-color:var(--gold);background:var(--bd)}
+#fm{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px;text-align:center}#fm[hidden]{display:none}
+#fmc{font:600 clamp(72px,22vw,150px) 'Cormorant Garamond',serif;color:var(--gold);font-variant-numeric:lining-nums tabular-nums;line-height:1}#fmt{font-size:22px;overflow-wrap:anywhere}#fm .bar{width:min(420px,90%)}
 </style>
 <script>try{const t=localStorage.getItem('theme_v1');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
@@ -318,7 +337,7 @@ function dhikr(){newDay();$('#dk').replaceChildren(...[...DK,...dc.extra].map((t
 $('#dkr').onclick=()=>{dc.c={};keepDk()};
 $('#dkf').onsubmit=e=>{e.preventDefault();const v=$('#dkn').value.trim();if(v&&!DK.includes(v)&&!dc.extra.includes(v)){dc.extra.push(v);$('#dkn').value='';keepDk()}};
 dhikr();
-const KEYS=['buckets_v1','habits_v1','goals_v1','quotes_v1','practice_v1','top3_v1','adhkar_v1','pomo_v1','theme_v1'];
+const KEYS=['nottodo_v1','blocks_v1','buckets_v1','habits_v1','goals_v1','quotes_v1','practice_v1','top3_v1','adhkar_v1','pomo_v1','theme_v1'];
 $('#send').onclick=async()=>{const data={};KEYS.forEach(k=>{const v=localStorage.getItem(k);if(v!=null)data[k]=v});
  const file=new File([JSON.stringify({app:'buckets',data})],'my-buckets-data.json',{type:'application/json'});
  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return}}catch(e){if(e.name=='AbortError')return}
@@ -326,7 +345,7 @@ $('#send').onclick=async()=>{const data={};KEYS.forEach(k=>{const v=localStorage
 $('#load').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());if(j.app!='buckets')throw 0;KEYS.forEach(k=>{if(typeof j.data[k]=='string')localStorage.setItem(k,j.data[k])});location.reload()}catch(err){$('#sy').textContent='This is not a data file from this app.';e.target.value=''}};
 // online sync (the publishable key is meant to be public; row level security protects the data)
 const SB_URL='https://ttenpxbbonahqbpkxoei.supabase.co',SB_KEY='sb_publishable_6i6y8PtMfrxkZNugAsjCng_8B00hOKG';
-const SYNC=['buckets_v1','habits_v1','goals_v1','quotes_v1','practice_v1','top3_v1','adhkar_v1'];
+const SYNC=['nottodo_v1','blocks_v1','buckets_v1','habits_v1','goals_v1','quotes_v1','practice_v1','top3_v1','adhkar_v1'];
 let cl=load('cloud_v1',{}),syncing=false;
 const keepCl=()=>store2('cloud_v1',cl),say=t=>$('#ss').textContent=t;
 async function api(path,opt={},token){const r=await fetch(SB_URL+path,{cache:'no-store',...opt,headers:{apikey:SB_KEY,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{}),...opt.headers}});if(!r.ok)throw r.status;const t=await r.text();return t?JSON.parse(t):null}
@@ -352,6 +371,60 @@ $('#sn').onclick=()=>sync(true);
 let soon;const later=()=>{clearTimeout(soon);soon=setTimeout(sync,1200)};
 ['click','change','submit'].forEach(t=>document.addEventListener(t,e=>{if(!e.target.closest||!e.target.closest('#sn,#so,#sf'))later()}));
 addEventListener('online',sync);ui();sync();setInterval(sync,15000);document.addEventListener('visibilitychange',sync);
+// dashboard layout
+const make=(html)=>{const t=el('template');t.innerHTML=html;return t.content.firstElementChild};
+const top0=make('<div id="top"><nav id="menu" aria-label="Sections"></nav></div>');top0.prepend($('header'));document.body.prepend(top0);
+[['Today','#quote'],['Goals','#gl'],['Habits','#hl'],['Calendar','#cal'],['Insights','#week']].forEach(([n,t])=>$('#menu').append(btn(n,()=>$(t).scrollIntoView({block:'center'}))));
+const t3=$('#tf').closest('section');t3.after($('#pomo'));
+$('#pomo').after(make('<section class="card" id="next"><b>Next action:</b><span></span><button type="button">Focus</button></section>'));
+$('#next').after(make('<section class="card" aria-label="Today at a glance"><h2>Today at a glance</h2><div id="glance"><div><b></b>Habits</div><div><b></b>Focus time</div><div><b></b>Top 3 done</div></div></section>'));
+$('#cal').append(make('<section id="week"><h2>Weekly progress</h2><div id="wk"></div><small id="wkn"></small></section>'));
+const nextTask=()=>{const set=top3.day==iso(0),a=set&&top3.items.find(x=>!x.done);if(a)return a.t;const b=S.find(x=>where(x)=='today');return b?b.title:''};
+$('#next button').onclick=()=>{const t=nextTask();if(!t)return;P.task=$('#focus').value=t;setMode('focus');$('#pomo').scrollIntoView({block:'center'})};
+function dash(){const t=nextTask(),set=top3.day==iso(0),v=document.querySelectorAll('#glance b'),now=new Date().getDay();
+ $('#next span').textContent=t;$('#nf').hidden=!!t;$('#next button').hidden=!t;
+ v[0].textContent=H.filter(h=>h.days.includes(iso(0))).length+' / '+H.length;
+ v[1].textContent=(P.day==iso(0)?P.n*M.focus[1]:0)+' min';
+ v[2].textContent=set?top3.items.filter(x=>x.done).length+' / '+top3.items.length:'0 / 0';
+ let n=0;$('#wk').replaceChildren(...['Su','Mo','Tu','We','Th','Fr','Sa'].map((d,i)=>{const on=i<=now&&H.some(h=>h.days.includes(iso(i-now))),c=el('div',d),m=el('i',on?'✓':'');if(on){m.className='on';n++}c.append(m);return c}));
+ $('#wkn').textContent=n+' of 7 days with a habit done'}
+setInterval(dash,1000);dash();
+// next action: write a task when there is none
+$('#next span').after(make('<form id="nf"><input id="nx" placeholder="Write your next task" aria-label="Next task" required><button>Add</button></form>'));
+$('#nf').onsubmit=e=>{e.preventDefault();const t=$('#nx').value.trim();if(!t)return;if(top3.day!=iso(0))top3={day:iso(0),items:[]};
+ if(top3.items.length<3){top3.items.push({t,done:false});store2('top3_v1',top3)}else{S.push({id:Date.now(),title:t,date:iso(0)});save()}$('#nx').value='';$('#nx').blur();tops();dash()};
+// not-to-do list
+$('#gl').closest('section').after(make('<section class="card" id="nt"><h2>Not-to-do list</h2><small>Things I choose to stop doing.</small><ul></ul><form class="row"><input placeholder="I will stop…" aria-label="Thing to stop" required style="flex:1;min-width:0"><button>Add</button></form></section>'));
+let NT=load('nottodo_v1',[]);
+function nots(){$('#nt ul').replaceChildren(...NT.map((t,i)=>{const li=el('li'),x=btn('✕',()=>{if(x.textContent=='✕')x.textContent='Delete?';else{NT.splice(i,1);store2('nottodo_v1',NT);nots()}});li.className='row step';x.className='x';li.append(el('span','🚫 '+t),x);return li}))}
+$('#nt form').onsubmit=e=>{e.preventDefault();const f=$('#nt input'),v=f.value.trim();if(v){NT.push(v);f.value='';store2('nottodo_v1',NT);nots()}};nots();
+// daily time blocking: plan on the left, what really happened on the right
+const main=document.querySelector('main');
+$('#next').after(make('<section class="card" id="tb"><h2>Daily time blocking</h2><small id="tbs"></small><div class="blk"><b>Hour</b><b>Planned</b><b>Actual</b></div><div id="tbr"></div><small>Double-click an Actual box if you did what you planned.</small></section>'));
+let BL=load('blocks_v1',{}),blDay='';
+const same=b=>b&&b[0]&&b[1]&&b[0].trim().toLowerCase()==b[1].trim().toLowerCase();
+function sums(){const v=Object.values(BL[blDay]||{}),n=v.filter(b=>b[0]).length;$('#tbs').textContent='Planned: '+n+' h · Actual logged: '+v.filter(b=>b[1]).length+' h · As planned: '+v.filter(same).length+' h'}
+function blocks(){blDay=iso(0);const d=BL[blDay]||{};$('#tbr').replaceChildren(...Array.from({length:18},(_,i)=>{const h=i+6,r=el('div'),b=d[h]||['',''];r.className='blk';
+ const f=[0,1].map(k=>{const x=el('input');x.value=b[k]||'';x.setAttribute('aria-label',(k?'Actual':'Planned')+' at '+h+':00');return x});
+ const set=()=>{(BL[blDay]=BL[blDay]||{})[h]=[f[0].value,f[1].value];Object.keys(BL).sort().slice(0,-14).forEach(k=>delete BL[k]);store2('blocks_v1',BL);f[1].classList.toggle('hit',!!same([f[0].value,f[1].value]));sums()};
+ f.forEach(x=>x.oninput=set);f[1].ondblclick=()=>{f[1].value=f[0].value;set()};f[1].classList.toggle('hit',!!same(b));r.append(el('small',h+':00'),...f);return r}));sums()}
+blocks();
+// focus mode: only the task, the timer and the buttons
+document.body.append(make('<div id="fm" hidden role="dialog" aria-label="Focus mode"><div id="fmt"></div><div id="fmc"></div><div class="bar"><i></i></div><small id="fmn"></small><div class="row"><button type="button" id="fmg"></button><button type="button" id="fms">Stop</button><button type="button" id="fmx">Exit focus mode</button></div></div>'));
+function fm(){if($('#fm').hidden)return;const left=P.end?secs(P.end):P.left;
+ $('#fmt').textContent=P.task||nextTask()||'Focus';$('#fmc').textContent=fmt(left);$('#fm .bar i').style.width=100-left/(M[P.m][1]*60)*100+'%';
+ $('#fmn').textContent=(ringing.size?'Time is up · ':'')+M[P.m][0]+' · '+P.n+' rounds finished today';$('#fmg').textContent=ringing.size?'Stop alarm':P.end?'Pause':'Start'}
+$('#fmg').onclick=()=>{if(ringing.size)$('#stop').onclick();else{T.tab='pm';$('#go').onclick()}fm()};
+$('#fms').onclick=()=>{setMode(P.m);fm()};$('#fmx').onclick=()=>{$('#fm').hidden=true};
+setInterval(()=>{fm();if(blDay!=iso(0))blocks()},500);
+// menu: each button shows its own page
+const all=()=>[...main.children,...$('#side').children,$('#cal')];
+function page(name){const sec=q=>$(q).closest('section'),only={Goals:[sec('#gl'),$('#nt')],Habits:[sec('#hl')],Calendar:[$('#cal'),$('#tb')],Insights:[$('#glance').closest('section'),$('#cal')]}[name];
+ all().forEach(e=>e.classList.toggle('off',!!only&&!only.includes(e)));
+ [main,$('#side'),$('#cal')].forEach(c=>c.classList.toggle('off',!!only&&!only.some(e=>c==e||c.contains(e))));
+ document.body.classList.toggle('single',!!only);[...$('#menu').children].forEach(b=>b.setAttribute('aria-pressed',b.textContent==name));scrollTo(0,0)}
+$('#menu').replaceChildren(...['Today','Goals','Habits','Calendar','Insights'].map(n=>btn(n,()=>page(n))),btn('Focus mode',()=>{const t=P.task||nextTask();if(t)P.task=t;$('#fm').hidden=false;fm()}));
+page('Today');
 setInterval(draw,200);draw();
 </script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
