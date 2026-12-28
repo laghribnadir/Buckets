@@ -68,6 +68,7 @@ header{margin-bottom:16px;flex-wrap:nowrap!important}header img{flex:none}header
 #dk button{display:block;width:100%;margin-bottom:8px;text-align:center;font:22px/1.9 'Amiri',serif}#dk small{display:block;color:var(--gold)}
 #dkr{display:block;margin:12px auto 8px;border-radius:30px;padding:10px 28px;border:0;background:linear-gradient(135deg,#F3D57A,#A8801F);color:#14100A;font:bold 17px 'Amiri',serif;box-shadow:0 4px 16px #E3BD5750}
 #sf input{flex:1;min-width:0}#sf[hidden]{display:none}
+@media(max-width:600px){header{flex-wrap:wrap!important}header h1{font-size:1.35rem}#sig{width:90px}}
 </style>
 <script>try{const t=localStorage.getItem('theme_v1');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
@@ -114,7 +115,7 @@ header{margin-bottom:16px;flex-wrap:nowrap!important}header img{flex:none}header
 <form id="gf" class="row"><input id="gn" placeholder="New goal" aria-label="New goal" required><select id="gt" aria-label="Goal type"><option>Company</option><option>Personal</option></select><button>Add</button></form></section>
 <section class="card"><h2 lang="ar" dir="rtl">أذكار</h2><div id="dk" lang="ar" dir="rtl"></div><form id="dkf" class="row" lang="ar" dir="rtl"><input id="dkn" placeholder="أضف ذكرًا جديدًا" aria-label="أضف ذكرًا" required style="flex:1;min-width:0"><button>إضافة</button></form>
 <button type="button" id="dkr" lang="ar" dir="rtl">↺ تصفير العدّاد</button><small>Tap a dhikr to count it. Counts restart each day.</small></section>
-<section class="card"><h2>Online sync</h2><form id="sf" class="row"><input id="se" type="email" placeholder="Email" aria-label="Email" autocomplete="username" required><input id="sp" type="password" placeholder="Password" aria-label="Password" autocomplete="current-password" required><button>Sign in</button></form><button type="button" id="so" hidden>Sign out</button><small id="ss" role="status"></small></section>
+<section class="card"><h2>Online sync</h2><form id="sf" class="row"><input id="se" type="email" placeholder="Email" aria-label="Email" autocomplete="username" required><input id="sp" type="password" placeholder="Password" aria-label="Password" autocomplete="current-password" required><button>Sign in</button></form><div class="row"><button type="button" id="sn" hidden>Sync now</button><button type="button" id="so" hidden>Sign out</button></div><small id="ss" role="status"></small></section>
 <section class="card"><h2>Computer and phone</h2><div class="row"><button type="button" id="send">Send my data</button><label class="row">Load data <input type="file" id="load" accept=".json,application/json"></label></div><small id="sy" role="status">Loading a file replaces the data on this device. Pictures are not included.</small></section>
 </aside>
 <aside id="cal" aria-label="Calendar">
@@ -328,18 +329,18 @@ const SB_URL='https://ttenpxbbonahqbpkxoei.supabase.co',SB_KEY='sb_publishable_6
 const SYNC=['buckets_v1','habits_v1','goals_v1','quotes_v1','practice_v1','top3_v1','adhkar_v1'];
 let cl=load('cloud_v1',{}),syncing=false;
 const keepCl=()=>store2('cloud_v1',cl),say=t=>$('#ss').textContent=t;
-async function api(path,opt={},token){const r=await fetch(SB_URL+path,{...opt,headers:{apikey:SB_KEY,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{}),...opt.headers}});if(!r.ok)throw r.status;const t=await r.text();return t?JSON.parse(t):null}
+async function api(path,opt={},token){const r=await fetch(SB_URL+path,{cache:'no-store',...opt,headers:{apikey:SB_KEY,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{}),...opt.headers}});if(!r.ok)throw r.status;const t=await r.text();return t?JSON.parse(t):null}
 const session=j=>{cl.at=j.access_token;cl.rt=j.refresh_token;cl.exp=Date.now()+j.expires_in*1000;cl.uid=j.user.id;keepCl()};
-function ui(){const on=!!cl.rt;$('#sf').hidden=on||!SB_URL;$('#so').hidden=!on;if(!SB_URL)say('Not set up yet.');else if(!on)say('Sign in on each device to share the same data.')}
-const busy=()=>P.end||T.cd.end||T.al.at||T.sw.from||/INPUT|TEXTAREA/.test(document.activeElement.tagName)||$('#vd').open;
-async function sync(){if(!SB_URL||!cl.rt||syncing)return;syncing=true;try{
+function ui(){const on=!!cl.rt;$('#sf').hidden=on||!SB_URL;$('#so').hidden=$('#sn').hidden=!on;if(!SB_URL)say('Not set up yet.');else if(!on)say('Sign in on each device to share the same data.')}
+const busy=()=>P.end||T.cd.end||T.al.at||ringing.size||(/INPUT|TEXTAREA/.test(document.activeElement.tagName)&&/^(text|email|password|number|time|date|textarea)$/.test(document.activeElement.type)&&document.activeElement.value)||$('#vd').open;
+async function sync(force){if(!SB_URL||!cl.rt||syncing)return;syncing=true;try{
  if(Date.now()>cl.exp-60000)session(await api('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:JSON.stringify({refresh_token:cl.rt})}));
  const row=(await api('/rest/v1/app_data?select=data',{},cl.at))[0],remote=row?row.data:{},base=cl.base||{},local={},merged={};
  SYNC.forEach(k=>{const v=localStorage.getItem(k);if(v!=null)local[k]=v;
   // keep the change made on this device, otherwise take the online copy
   const mine=v!=null&&(cl.base?v!==base[k]:remote[k]==null);const out=mine?v:remote[k]??v;if(out!=null)merged[k]=out});
  const incoming=SYNC.some(k=>merged[k]!==local[k]);
- if(incoming&&busy()){say('New data is waiting. It will load when you finish typing and timers are stopped.');return}
+ if(incoming&&force!==true&&busy()){say('New data is waiting. Press Sync now to load it.');return}
  if(SYNC.some(k=>merged[k]!==remote[k]))await api('/rest/v1/app_data',{method:'POST',headers:{Prefer:'resolution=merge-duplicates'},body:JSON.stringify({user_id:cl.uid,data:merged,updated_at:new Date().toISOString()})},cl.at);
  cl.base=merged;keepCl();
  if(incoming){SYNC.forEach(k=>{if(merged[k]!=null)localStorage.setItem(k,merged[k])});location.reload();return}
@@ -347,7 +348,10 @@ async function sync(){if(!SB_URL||!cl.rt||syncing)return;syncing=true;try{
 }catch(e){if(e===400||e===401){cl={};keepCl();ui();say('Please sign in again.')}else say('No sync right now. It will try again.')}finally{syncing=false}}
 $('#sf').onsubmit=async e=>{e.preventDefault();try{session(await api('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email:$('#se').value,password:$('#sp').value})}));$('#sp').value='';document.activeElement.blur();ui();sync()}catch(err){say('Sign in failed. Check your email, password and internet.')}};
 $('#so').onclick=()=>{cl={};keepCl();ui()};
-ui();sync();setInterval(sync,15000);document.addEventListener('visibilitychange',sync);
+$('#sn').onclick=()=>sync(true);
+let soon;const later=()=>{clearTimeout(soon);soon=setTimeout(sync,1200)};
+['click','change','submit'].forEach(t=>document.addEventListener(t,e=>{if(!e.target.closest||!e.target.closest('#sn,#so,#sf'))later()}));
+addEventListener('online',sync);ui();sync();setInterval(sync,15000);document.addEventListener('visibilitychange',sync);
 setInterval(draw,200);draw();
 </script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
