@@ -76,6 +76,15 @@ main{margin:0 auto;align-self:start}
 #theme::after{content:"";position:absolute;top:4px;right:4px;width:42px;height:28px;border-radius:20px;background:radial-gradient(circle 12px at calc(100% - 14px) 50%,#fff 98%,transparent) var(--gold)}
 #theme[aria-checked=true]::before{content:"☾\FE0E";left:auto;right:12px}
 #theme[aria-checked=true]::after{right:auto;left:4px;background:radial-gradient(circle 12px at 14px 50%,#fff 98%,transparent) var(--gold)}
+#right{grid-area:cal;align-self:start;margin:20px 16px}#right>#cal{margin:0 0 16px;position:static}
+#nn h3{font:500 14px 'DM Sans',sans-serif;margin:14px 0 0}#nn li{display:flex;gap:8px;align-items:center;padding:6px 0}#nn li span{flex:1;min-width:0;overflow-wrap:anywhere}#nn input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:var(--gold)}#nn form{display:flex;gap:8px}#nn form input{flex:1;min-width:0}
+#nn ol{padding:0;margin:6px 0 10px;counter-reset:law}#nn li{counter-increment:law;border-bottom:1px solid var(--bd)}#nn li::before{content:counter(law,upper-roman);min-width:28px;font:600 17px 'Cormorant Garamond',serif;color:var(--gold)}
+#nn h3{font:600 20px 'Cormorant Garamond',serif;color:var(--gold)}
+#mgo{display:block;margin:0 auto 12px;border-radius:30px;padding:8px 26px;color:var(--gold);font-weight:500}
+#money{display:none;max-width:1000px;margin:auto;padding:16px}body.money{display:block!important}body.money>main,body.money>#side,body.money>#right,body.money>aside{display:none!important}body.money>#money{display:block}
+#money h1{flex:1;margin:0}#macc{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:16px 0 0}#macc b{display:block;font:600 20px 'Cormorant Garamond',serif;color:var(--gold)}
+#mf{margin-top:12px}#mf input,#mf select{min-width:0}#mf #mn{flex:1 1 100%}#money [hidden]{display:none!important}#mtype [aria-pressed=true]{background:var(--gold);color:var(--bg)}
+.scroll{overflow-x:auto}#money table{width:100%;border-collapse:collapse;font-size:14px}#money th,#money td{text-align:left;padding:8px;border-bottom:1px solid var(--bd);white-space:nowrap}#money li span{flex:1}
 </style>
 <script>try{const t=localStorage.getItem('theme_v1');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
@@ -326,7 +335,7 @@ function dhikr(){newDay();$('#dk').replaceChildren(...[...DK,...dc.extra].map((t
 $('#dkr').onclick=()=>{dc.c={};keepDk()};
 $('#dkf').onsubmit=e=>{e.preventDefault();const v=$('#dkn').value.trim();if(v&&!DK.includes(v)&&!dc.extra.includes(v)){dc.extra.push(v);$('#dkn').value='';keepDk()}};
 dhikr();
-const KEYS=['buckets_v1','habits_v1','goals_v1','quotes_v1','practice_v1','top3_v1','adhkar_v1','pomo_v1','theme_v1'];
+const KEYS=['money_v1','rules_v1','buckets_v1','habits_v1','goals_v1','quotes_v1','practice_v1','top3_v1','adhkar_v1','pomo_v1','theme_v1'];
 $('#send').onclick=async()=>{const data={};KEYS.forEach(k=>{const v=localStorage.getItem(k);if(v!=null)data[k]=v});
  const file=new File([JSON.stringify({app:'buckets',data})],'my-buckets-data.json',{type:'application/json'});
  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return}}catch(e){if(e.name=='AbortError')return}
@@ -334,7 +343,7 @@ $('#send').onclick=async()=>{const data={};KEYS.forEach(k=>{const v=localStorage
 $('#load').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());if(j.app!='buckets')throw 0;KEYS.forEach(k=>{if(typeof j.data[k]=='string')localStorage.setItem(k,j.data[k])});location.reload()}catch(err){$('#sy').textContent='This is not a data file from this app.';e.target.value=''}};
 // online sync (the publishable key is meant to be public; row level security protects the data)
 const SB_URL='https://ttenpxbbonahqbpkxoei.supabase.co',SB_KEY='sb_publishable_6i6y8PtMfrxkZNugAsjCng_8B00hOKG';
-const SYNC=['buckets_v1','habits_v1','goals_v1','quotes_v1','practice_v1','top3_v1','adhkar_v1'];
+const SYNC=['money_v1','rules_v1','buckets_v1','habits_v1','goals_v1','quotes_v1','practice_v1','top3_v1','adhkar_v1'];
 let cl=load('cloud_v1',{}),syncing=false;
 const keepCl=()=>store2('cloud_v1',cl),say=t=>$('#ss').textContent=t;
 async function api(path,opt={},token){const r=await fetch(SB_URL+path,{cache:'no-store',...opt,headers:{apikey:SB_KEY,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{}),...opt.headers}});if(!r.ok)throw r.status;const t=await r.text();return t?JSON.parse(t):null}
@@ -372,6 +381,55 @@ function remind(){const now=new Date(),mins=now.getHours()*60+now.getMinutes();
   if(window.Notification&&Notification.permission=='granted'&&navigator.serviceWorker)navigator.serviceWorker.ready.then(r=>r.showNotification(x.title,{body:'Reminder for '+x.time,icon:'icon-192.png',requireInteraction:true})).catch(()=>{})});
  if(!ringing.has('task'))$('#rem').hidden=true}
 setInterval(remind,1000);render();
+// non-negotiables: ticks start fresh each day
+const right=el('div');right.id='right';$('#cal').before(right);right.append($('#cal'));
+const nn=el('section');nn.id='nn';nn.className='card';right.append(nn);nn.append(el('h2','Non-negotiables'),el('small','The laws I live by.'));
+let NN=load('rules_v1',{do:[],no:[]});
+const keepNN=()=>{store2('rules_v1',NN);rules()};
+function rules(){['do','no'].forEach(k=>{const ul=$('#nn-'+k);ul.replaceChildren(...NN[k].map((r,i)=>{const li=el('li'),x=btn('✕',()=>{if(x.textContent=='✕')x.textContent='Delete?';else{NN[k].splice(i,1);keepNN()}});
+ x.className='x';x.setAttribute('aria-label','Delete '+r.name);li.append(el('span',r.name),x);return li}))})}
+[['do','👑 To-Do','Add a law to follow'],['no','⛔ Not-To-Do','Add a thing I never do']].forEach(([k,title,hint])=>{const ul=el('ol'),f=el('form'),n=el('input');ul.id='nn-'+k;n.placeholder=hint;n.required=true;n.setAttribute('aria-label',hint);f.append(n,el('button','Add'));
+ f.onsubmit=e=>{e.preventDefault();const v=n.value.trim();if(v){NN[k].push({name:v,day:''});n.value='';keepNN()}};nn.append(el('h3',title),ul,f)});
+rules();setInterval(()=>{if(nn.dataset.day!=iso(0)){nn.dataset.day=iso(0);rules()}},1000);
+// money page (address ends with #money)
+let MY=Object.assign({tx:[],subs:[],wish:[]},load('money_v1',{}));
+const ACC=['Life 50%','Obligations 30%','Savings 20%','Bank','Cash','USDT'],SPLIT=[[ACC[0],.5],[ACC[1],.3],[ACC[2],.2]],SP='Split 50/30/20';
+const opts=a=>a.map(x=>'<option>'+x+'</option>').join(''),cur=id=>'<select id="'+id+'" aria-label="Currency"><option>DA</option><option>USD</option></select>';
+const fmtM=(v,c)=>v.toLocaleString('en-US',{maximumFractionDigits:2})+' '+c;
+const mo=document.createElement('div');mo.id='money';document.body.append(mo);
+mo.innerHTML='<div class="row"><button type="button" id="mback">← Home</button><h1>💰 Money</h1><label class="row">Month <input type="month" id="mm2"></label></div>'
++'<div id="macc"></div><div id="msum" class="card"></div>'
++'<section class="card"><h2>Quick action</h2><div class="row" id="mtype"><button type="button" data-t="in">⬆ New income</button><button type="button" data-t="out">⬇ New expense</button><button type="button" data-t="move">⇄ Transfer</button></div>'
++'<form id="mf" class="row"><input id="mn" placeholder="Description" aria-label="Description" required><input id="md" type="date" aria-label="Date" required><input id="ma" type="number" min="0.01" step="any" placeholder="Amount" aria-label="Amount" required>'+cur('mc')
++'<select id="mcat" aria-label="Category"></select><label>From / into <select id="mac"></select></label><span id="mto" class="row"><label>To <select id="mac2">'+opts(ACC)+'</select></label><input id="ma2" type="number" min="0.01" step="any" placeholder="Received (if exchanged)" aria-label="Amount received">'+cur('mc2')+'</span><button>Save</button></form></section>'
++['in|Income','out|Expenses','move|Transfers'].map(x=>{const[k,n]=x.split('|');return'<section class="card"><h2>'+n+'</h2><div class="scroll"><table id="mt-'+k+'"></table></div></section>'}).join('')
++[['subs','Subscriptions (monthly)','Name'],['wish','Wishlist','I want to buy…']].map(([k,n,h])=>'<section class="card"><h2>'+n+'</h2><ul id="ml-'+k+'"></ul><form class="row" data-k="'+k+'"><input placeholder="'+h+'" aria-label="'+h+'" required><input type="number" min="0" step="any" placeholder="Price" aria-label="Price" required>'+cur('c-'+k)+'<button>Add</button></form></section>').join('');
+let mtype='in';
+const keepM=()=>{store2('money_v1',MY);money()};
+const delBtn=(list,x)=>{const b=btn('✕',()=>{if(b.textContent=='✕')b.textContent='Delete?';else{list.splice(list.indexOf(x),1);keepM()}});b.className='x';b.setAttribute('aria-label','Delete');return b};
+function pickType(t){mtype=t;[...$('#mtype').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.t==t));
+ $('#mac').innerHTML=opts(t=='in'?[SP,...ACC]:ACC);$('#mcat').innerHTML=opts(t=='in'?['Salary','Business','Freelance','Gift','Other']:['Food','Home','Transport','Health','Study','Family','Charity','Fun','Other']);
+ $('#mcat').hidden=t=='move';$('#mto').hidden=t!='move'}
+function balances(){const B={};ACC.forEach(a=>B[a]={DA:0,USD:0});const add=(a,c,v)=>{if(B[a])B[a][c]+=v};
+ MY.tx.forEach(x=>{if(x.type=='in'){if(x.acc==SP)SPLIT.forEach(([a,p])=>add(a,x.cur,x.amt*p));else add(x.acc,x.cur,x.amt)}else{add(x.acc,x.cur,-x.amt);if(x.type=='move')add(x.to,x.cur2,x.amt2)}});return B}
+function money(){const month=$('#mm2').value,B=balances();
+ $('#macc').replaceChildren(...ACC.map(a=>{const d=el('div');d.className='card';d.append(el('small',a),el('b',fmtM(B[a].DA,'DA')),el('b',fmtM(B[a].USD,'USD')));return d}));
+ const rows=MY.tx.filter(x=>x.date.startsWith(month)).sort((a,b)=>b.date.localeCompare(a.date));
+ $('#msum').replaceChildren(...['DA','USD'].map(c=>{const sum=t=>rows.filter(x=>x.type==t&&x.cur==c).reduce((n,x)=>n+x.amt,0),i=sum('in'),o=sum('out');return el('p',c+' this month: income '+fmtM(i,c)+' · expenses '+fmtM(o,c)+' · left '+fmtM(i-o,c))}));
+ ['in','out','move'].forEach(k=>{const t=$('#mt-'+k),list=rows.filter(x=>x.type==k),head=el('tr');['Date','Description',k=='move'?'From → To':'Category','Amount',k=='move'?'Received':'Account',''].forEach(h=>head.append(el('th',h)));
+  t.replaceChildren(head,...list.map(x=>{const r=el('tr');[x.date,x.name,k=='move'?x.acc+' → '+x.to:x.cat,fmtM(x.amt,x.cur),k=='move'?fmtM(x.amt2,x.cur2):x.acc].forEach(v=>r.append(el('td',v)));const d=el('td');d.append(delBtn(MY.tx,x));r.append(d);return r}));
+  if(!list.length){const r=el('tr'),d=el('td','Nothing this month.');d.colSpan=6;r.append(d);t.append(r)}});
+ ['subs','wish'].forEach(k=>{const ul=$('#ml-'+k);ul.replaceChildren(...MY[k].map(x=>{const li=el('li');li.className='row';li.append(el('span',x.n+' · '+fmtM(x.amt,x.cur)),delBtn(MY[k],x));return li}))})}
+$('#mf').onsubmit=e=>{e.preventDefault();const amt=+$('#ma').value,acc=$('#mac').value,c=$('#mc').value,x={id:Date.now(),type:mtype,date:$('#md').value,name:$('#mn').value.trim(),amt,cur:c,acc,cat:$('#mcat').value};
+ if(mtype=='move'){x.to=$('#mac2').value;x.amt2=+$('#ma2').value||amt;x.cur2=$('#ma2').value?$('#mc2').value:c;if(x.to==acc&&x.cur2==c){$('#msg').textContent='Choose two different accounts.';alertM('Choose two different accounts.');return}}
+ MY.tx.push(x);$('#mm2').value=x.date.slice(0,7);$('#mn').value=$('#ma').value=$('#ma2').value='';alertM('Saved.');document.activeElement.blur();keepM()};
+const note=el('small');note.setAttribute('role','status');$('#mf').after(note);const alertM=t=>note.textContent=t;
+mo.querySelectorAll('form[data-k]').forEach(f=>f.onsubmit=e=>{e.preventDefault();const[n,a,c]=f.elements;MY[f.dataset.k].push({n:n.value.trim(),amt:+a.value,cur:c.value});f.reset();document.activeElement.blur();keepM()});
+[...$('#mtype').children].forEach(b=>b.onclick=()=>pickType(b.dataset.t));
+$('#md').value=iso(0);$('#mm2').value=iso(0).slice(0,7);$('#mm2').onchange=money;pickType('in');money();
+const route=()=>{document.body.classList.toggle('money',location.hash=='#money');scrollTo(0,0)};
+const go=el('button','💰 Money');go.type='button';go.id='mgo';go.onclick=()=>{location.hash='money'};$('header').after(go);
+$('#mback').onclick=()=>{location.hash='home'};addEventListener('hashchange',route);route();
 setInterval(draw,200);draw();
 </script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
