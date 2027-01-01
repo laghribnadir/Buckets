@@ -483,6 +483,7 @@ fzo.onclick=()=>{fz.hidden=false;const r=document.documentElement;if(r.requestFu
 $('#fzx').onclick=fzClose;$('#fzg').onclick=()=>{$('#go').onclick();fzDraw()};$('#fzs').onclick=()=>{$('#stop').onclick();fzDraw()};
 addEventListener('keydown',e=>{if(e.key=='Escape'&&!fz.hidden)fzClose()});document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)fz.hidden=true});
 setInterval(fzDraw,200);
+const ver=el('small','App version 5 · 1 Jan 2027');ver.id='ver';ver.style.cssText='display:block;text-align:center;padding:12px';document.querySelector('main').append(ver);
 setInterval(draw,200);draw();
 </script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
