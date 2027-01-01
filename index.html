@@ -85,6 +85,11 @@ main{margin:0 auto;align-self:start}
 #money h1{flex:1;margin:0}#macc{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:16px 0 0}#macc b{display:block;font:600 20px 'Cormorant Garamond',serif;color:var(--gold)}
 #mf{margin-top:12px}#mf input,#mf select{min-width:0}#mf #mn{flex:1 1 100%}#money [hidden]{display:none!important}#mtype [aria-pressed=true]{background:var(--gold);color:var(--bg)}
 .scroll{overflow-x:auto}#money table{width:100%;border-collapse:collapse;font-size:14px}#money th,#money td{text-align:left;padding:8px;border-bottom:1px solid var(--bd);white-space:nowrap}#money li span{flex:1}
+#ayat{margin-top:16px;text-align:center}#ayat ul{padding:0;margin:0 0 10px}#ayat li p{font:24px/2 'Amiri',serif;margin:6px 0}#ayat li .row{justify-content:center}
+#ayat form{display:grid;gap:8px;margin-top:10px}#ayat textarea,#ayat form input{width:100%;font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8px}#ayat textarea{font:20px/1.9 'Amiri',serif}
+#ayat{margin-top:0;padding:14px}#ayat svg{display:block;margin:0 auto 10px;width:125px;max-width:100%;color:var(--gold)}
+#ayat ul{padding:0;margin:0}#ayat li{border:1px solid var(--bd);border-radius:10px;padding:8px;margin-bottom:8px}#ayat li p{font-size:22px}#ayat li small{color:var(--gold)}#ayat summary{color:var(--gold);cursor:pointer}
+#ayat li .x{display:block;margin:0 auto;font:15px 'Amiri',serif}#ayat li small{display:block}#ayat form{display:grid;gap:8px;margin-top:10px}
 </style>
 <script>try{const t=localStorage.getItem('theme_v1');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
@@ -335,7 +340,7 @@ function dhikr(){newDay();$('#dk').replaceChildren(...[...DK,...dc.extra].map((t
 $('#dkr').onclick=()=>{dc.c={};keepDk()};
 $('#dkf').onsubmit=e=>{e.preventDefault();const v=$('#dkn').value.trim();if(v&&!DK.includes(v)&&!dc.extra.includes(v)){dc.extra.push(v);$('#dkn').value='';keepDk()}};
 dhikr();
-const KEYS=['money_v1','rules_v1','buckets_v1','habits_v1','goals_v1','quotes_v1','practice_v1','top3_v1','adhkar_v1','pomo_v1','theme_v1'];
+const KEYS=['ayat_v1','money_v1','rules_v1','buckets_v1','habits_v1','goals_v1','quotes_v1','practice_v1','top3_v1','adhkar_v1','pomo_v1','theme_v1'];
 $('#send').onclick=async()=>{const data={};KEYS.forEach(k=>{const v=localStorage.getItem(k);if(v!=null)data[k]=v});
  const file=new File([JSON.stringify({app:'buckets',data})],'my-buckets-data.json',{type:'application/json'});
  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return}}catch(e){if(e.name=='AbortError')return}
@@ -343,7 +348,7 @@ $('#send').onclick=async()=>{const data={};KEYS.forEach(k=>{const v=localStorage
 $('#load').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());if(j.app!='buckets')throw 0;KEYS.forEach(k=>{if(typeof j.data[k]=='string')localStorage.setItem(k,j.data[k])});location.reload()}catch(err){$('#sy').textContent='This is not a data file from this app.';e.target.value=''}};
 // online sync (the publishable key is meant to be public; row level security protects the data)
 const SB_URL='https://ttenpxbbonahqbpkxoei.supabase.co',SB_KEY='sb_publishable_6i6y8PtMfrxkZNugAsjCng_8B00hOKG';
-const SYNC=['money_v1','rules_v1','buckets_v1','habits_v1','goals_v1','quotes_v1','practice_v1','top3_v1','adhkar_v1'];
+const SYNC=['ayat_v1','money_v1','rules_v1','buckets_v1','habits_v1','goals_v1','quotes_v1','practice_v1','top3_v1','adhkar_v1'];
 let cl=load('cloud_v1',{}),syncing=false;
 const keepCl=()=>store2('cloud_v1',cl),say=t=>$('#ss').textContent=t;
 async function api(path,opt={},token){const r=await fetch(SB_URL+path,{cache:'no-store',...opt,headers:{apikey:SB_KEY,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{}),...opt.headers}});if(!r.ok)throw r.status;const t=await r.text();return t?JSON.parse(t):null}
@@ -430,6 +435,15 @@ $('#md').value=iso(0);$('#mm2').value=iso(0).slice(0,7);$('#mm2').onchange=money
 const route=()=>{document.body.classList.toggle('money',location.hash=='#money');scrollTo(0,0)};
 const go=el('button','💰 Money');go.type='button';go.id='mgo';go.onclick=()=>{location.hash='money'};$('header').after(go);
 $('#mback').onclick=()=>{location.hash='home'};addEventListener('hashchange',route);route();
+// favourite Quran verses
+const AY0=[['أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ','الرعد ٢٨'],['فَإِنَّ مَعَ الْعُسْرِ يُسْرًا ۝ إِنَّ مَعَ الْعُسْرِ يُسْرًا','الشرح ٥-٦'],['وَمَن يَتَوَكَّلْ عَلَى اللَّهِ فَهُوَ حَسْبُهُ','الطلاق ٣'],['وَقُل رَّبِّ زِدْنِي عِلْمًا','طه ١١٤'],['لَئِن شَكَرْتُمْ لَأَزِيدَنَّكُمْ','إبراهيم ٧'],['لَا يُكَلِّفُ اللَّهُ نَفْسًا إِلَّا وُسْعَهَا','البقرة ٢٨٦']];
+let AY=load('ayat_v1',null)||AY0.map(([t,r])=>({t,r,n:''}));
+const ay=el('section');ay.id='ayat';ay.className='card';$('#nn').after(ay);
+ay.innerHTML='<svg viewBox="0 0 200 190" role="img" aria-label="Journey To Allah. Know, love, obey, trust." fill="currentColor"><path d="M52 112V58C52 30 76 20 100 5c24 15 48 25 48 53v54" fill="none" stroke="currentColor" stroke-width="3"/><path d="M106 22a11 11 0 1 0 8 17 9 9 0 0 1-8-17z"/><path d="M99 47h2v8c12 5 20 13 20 24 0 5-2 8-5 11H84c-3-3-5-6-5-11 0-11 8-19 20-24zM82 92h36v22h-12v-10a6 8 0 0 0-12 0v10H82zM64 114V70l5-12 5 12v44zM126 114V70l5-12 5 12v44zM75 114V92q3-9 7 0v22zM118 114V92q4-9 7 0v22z"/><g text-anchor="middle" font-family="Cormorant Garamond,Georgia,serif" font-weight="600"><text x="100" y="138" font-size="25">JOURNEY</text><text x="100" y="163" font-size="25">TO ALLAH</text><text x="100" y="182" font-size="11">KNOW • LOVE • OBEY • TRUST</text></g></svg><ul></ul><form><textarea lang="ar" dir="rtl" rows="3" placeholder="اكتب أو الصق الآية" aria-label="الآية" required></textarea><input lang="ar" dir="rtl" placeholder="السورة ورقم الآية" aria-label="السورة ورقم الآية" required><input dir="auto" placeholder="How I use it in my daily life (optional)" aria-label="How I use it"><button lang="ar">إضافة</button></form>';
+function ayat(){$('#ayat ul').replaceChildren(...AY.map((a,i)=>{const li=el('li'),v=el('p',a.t),foot=el('div'),x=btn('حذف',()=>{if(x.textContent=='حذف')x.textContent='تأكيد الحذف؟';else{AY.splice(i,1);store2('ayat_v1',AY);ayat()}});
+ v.lang='ar';v.dir='rtl';x.className='x';x.setAttribute('aria-label','Delete verse');const s=el('small','﴿ '+a.r+' ﴾');s.dir='rtl';foot.append(s,x);li.append(v);if(a.n){const n=el('div',a.n);n.dir='auto';li.append(n)}li.append(foot);return li}))}
+$('#ayat form').onsubmit=e=>{e.preventDefault();const f=e.target,[t,r,n]=[...f.elements].map(c=>(c.value||'').trim());if(!t||!r)return;AY.unshift({t,r,n});store2('ayat_v1',AY);f.reset();document.activeElement.blur();ayat()};
+ayat();
 setInterval(draw,200);draw();
 </script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
