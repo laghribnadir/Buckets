@@ -123,6 +123,10 @@ main{margin:0 auto;align-self:start}
 .swb{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.swb .sw[hidden]{display:none}.swb .sw{width:100%}
 .swt{width:34px;height:34px;flex:none;padding:0!important;border-radius:50%!important;border:3px solid var(--card)!important;box-shadow:0 0 0 2px var(--gold);background:var(--c)!important}.swt.none{background:linear-gradient(135deg,transparent 46%,var(--mut) 47% 53%,transparent 54%)!important}
 .colday{background:var(--c)!important;color:#fff!important;border-radius:50%!important;text-shadow:0 1px 2px #0009;font-weight:700}#days .colday,.mini .colday{aspect-ratio:1;padding:0!important;align-self:center;justify-self:center;width:32px;max-width:100%}.mini .colday{width:24px}#days button.colday::after{display:none}#days button.colday{height:32px;width:32px}#days .colday[aria-pressed=true]{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--gold)}.cell>span.colday{display:inline-grid;place-content:center;width:26px;height:26px}
+#dl li.row{flex-wrap:nowrap;gap:10px;padding:7px 0}#dl li>span{flex:1;min-width:0;font-size:14px;overflow-wrap:anywhere}
+#dl .ok{width:20px;height:20px;flex:none;padding:0;border-radius:50%;border:2px solid var(--c);background:none;font-size:12px;line-height:1}#dl .ok:hover{background:var(--c)}
+#dl li>button:not(.ok){border:0;background:none;padding:2px 4px}#dl .evt{flex:1;text-align:left;font-size:14px;padding:0!important}#dl li>i{width:10px;height:10px;flex:none;border-radius:50%;margin:0 5px}
+#hl>li{cursor:grab;user-select:none;-webkit-user-select:none}#notif{display:grid;gap:6px;margin-top:10px;border-top:1px solid var(--bd);padding-top:10px}#notif input{width:100%;font-size:12px}#non[hidden]{display:none}
 </style>
 <script>try{const t=localStorage.getItem('theme_v1');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
@@ -316,9 +320,9 @@ function cal(){const y=shown.getFullYear(),m=shown.getMonth(),open=S.filter(x=>!
   b.className=(k==iso(0)?'now ':'')+(open.some(x=>x.date==k)||(window.plEvents&&plEvents(k).length)?'has':'');b.setAttribute('aria-pressed',k==sel);mark(b,k);cells.push(b)}
  $('#days').replaceChildren(...cells);$('#dh').textContent=sel;
  const list=open.filter(x=>x.date==sel).sort((a,b)=>(a.time||'99').localeCompare(b.time||'99'));
- $('#dl').replaceChildren(...list.map(x=>{const li=el('li');li.className='row';li.append(btn('Done',()=>move(x,'done')),el('span',(x.time?x.time+' · ':'')+x.title),dot(x.color,v=>{x.color=v;save()}));paint(li,x.color);
+ $('#dl').replaceChildren(...list.map(x=>{const li=el('li');li.className='row';const ok=btn('',()=>move(x,'done'));ok.className='ok';ok.style.setProperty('--c',x.color||'var(--mut)');ok.title='Done';ok.setAttribute('aria-label','Done: '+x.title);li.append(ok,el('span',(x.time?x.time+' · ':'')+x.title));
   if(x.time){const g=btn('📅',()=>{const d=x.date.replace(/-/g,'')+'T'+x.time.replace(':','')+'00';open('https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(x.title)+'&dates='+d+'/'+d,'_blank','noopener')});g.title='Add to Google Calendar';g.setAttribute('aria-label',g.title);li.append(g)}return li}));
- const ev=window.plEvents?plEvents(sel):[];ev.forEach(e=>{const li=el('li');li.className='row';li.append(btn((e.start?e.start+' · ':'')+e.title,()=>plOpen(e,sel)));paint(li,e.color);$('#dl').append(li)});if(!list.length&&!ev.length)$('#dl').append(el('li','No tasks on this day.'))}
+ const ev=window.plEvents?plEvents(sel):[];ev.forEach(e=>{const li=el('li');li.className='row';const ev1=btn((e.start?e.start+' · ':'')+e.title,()=>plOpen(e,sel)),mk=el('i');ev1.className='evt';mk.style.background=e.color||'var(--gold)';li.append(mk,ev1);$('#dl').append(li)});if(!list.length&&!ev.length)$('#dl').append(el('li','No tasks on this day.'))}
 const turn=n=>{shown=new Date(shown.getFullYear(),shown.getMonth()+n,1);cal()};
 $('#prev').onclick=()=>turn(-1);$('#next').onclick=()=>turn(1);
 $('#cf').onsubmit=e=>{e.preventDefault();const v=$('#ct').value.trim();if(v){S.push({id:Date.now(),title:v,date:sel});$('#ct').value='';save()}};
@@ -517,7 +521,7 @@ fzo.onclick=()=>{fz.hidden=false;const r=document.documentElement;if(r.requestFu
 $('#fzx').onclick=fzClose;$('#fzg').onclick=()=>{$('#go').onclick();fzDraw()};$('#fzs').onclick=()=>{$('#stop').onclick();fzDraw()};
 addEventListener('keydown',e=>{if(e.key=='Escape'&&!fz.hidden)fzClose()});document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)fz.hidden=true});
 setInterval(fzDraw,200);
-const ver=el('small','App version 10 · 1 Jan 2027');ver.id='ver';ver.style.cssText='display:block;text-align:center;padding:12px';document.querySelector('main').append(ver);
+const ver=el('small','App version 13 · 1 Jan 2027');ver.id='ver';ver.style.cssText='display:block;text-align:center;padding:12px';document.querySelector('main').append(ver);
 // nutrition page (address ends with #food)
 // name, serving, kcal, protein, carbs, fat (typical estimates)
 const FOODS=`Egg|1 medium|70|6|0.5|5|Protein
@@ -685,6 +689,23 @@ setInterval(()=>{const now=new Date(),mins=now.getHours()*60+now.getMinutes();ev
   if(window.Notification&&Notification.permission=='granted'&&navigator.serviceWorker)navigator.serviceWorker.ready.then(r=>r.showNotification(e.title,{body:'Event at '+e.start,icon:'icon-192.png'})).catch(()=>{})})},1000);
 })();
 $('#f').append(swatches('color',''));$('#cf').append(swatches('color',''));
+// reminders: schedule the sound ahead of time, so a minimised window still rings on time
+(()=>{
+const timed=()=>[...S.filter(x=>!x.done&&x.time&&x.date==iso(0)).map(x=>({t:x.time,n:x.title})),...(window.plEvents?plEvents(iso(0)):[]).filter(e=>e.start).map(e=>({t:e.start,n:e.title}))];
+let planned='';
+setInterval(()=>{if(ringing.has('task')){planned='';return}const now=new Date(),sec=now.getHours()*3600+now.getMinutes()*60+now.getSeconds();
+ const next=timed().map(x=>+x.t.slice(0,2)*3600+ +x.t.slice(3)*60-sec).filter(v=>v>0).sort((a,b)=>a-b)[0];
+ const key=ac&&next!=null?iso(0)+'|'+(sec+next):'';if(key==planned)return;planned=key;disarm('task');if(key)arm('task',next)},1000);
+// after a reload, the first tap turns the sound back on
+['pointerdown','keydown'].forEach(t=>document.addEventListener(t,()=>{planned=ac?planned:'';if(ac&&ringing.has('task')&&!src.task)src.task=play(0,true)}));
+const box=el('div');box.id='notif';box.innerHTML='<button type="button" id="non">🔔 Turn on notifications</button><small id="nst" role="status"></small><button type="button" id="tonet">Test sound</button>';
+$('#cal').append(box);
+const state=()=>{const p=window.Notification?Notification.permission:'none';$('#non').hidden=p!='default';$('#nst').textContent=p=='granted'?'Notifications are on.':p=='denied'?'Notifications are blocked. Allow them in your browser’s site settings.':p=='none'?'This browser has no notifications.':''};
+$('#non').onclick=()=>{unlock();Notification.requestPermission().then(state)};state();
+$('#tonet').onclick=()=>{unlock();if(!ac)return;const o=play(0,false);o.stop(ac.currentTime+6)};
+// habits can be dragged like the other lists
+slide($('#hl'),{onEnd:e=>{if(e.oldIndex==e.newIndex)return;H.splice(e.newIndex,0,...H.splice(e.oldIndex,1));put()}});
+})();
 setInterval(draw,200);draw();
 </script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
